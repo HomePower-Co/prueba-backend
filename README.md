@@ -2,6 +2,12 @@
 
 Esta es una API RESTful para la gestión de productos construida con NestJS.
 
+## Video Tutorial
+
+Para una explicación paso a paso sobre cómo ejecutar y cómo funciona este proyecto, consulta el siguiente video tutorial:
+
+[![Tutorial del Proyecto](https://img.youtube.com/vi/wtFQjf1WP3I/0.jpg)](https://www.youtube.com/watch?v=wtFQjf1WP3I)
+
 ## Requisitos Previos
 
 - Node.js (v18 o superior)
