@@ -1,63 +1,359 @@
-# 📝 Prueba Técnica - Desarrollador Backend Semi-Senior
+# API de Productos
 
-## ⚠️ Antes de comenzar
+Esta es una API RESTful para la gestión de productos construida con NestJS.
 
-Por favor, **lee toda la prueba completa antes de empezar**. El tiempo estimado para completarla es de **2-3 horas**, pero puedes tomar hasta **24 horas** para entregarla. La entrega se realiza a través de un **Pull Request (PR)** en este repositorio.
+## Requisitos Previos
 
-## 🔥 Instrucciones Generales
+- Node.js (v18 o superior)
+- npm o yarn
+- PostgreSQL
 
-1. **Haz un fork** de este repositorio en tu cuenta de GitHub.
-2. Crea una nueva rama con tu nombre o un identificador único:
-   ```bash
-   git checkout -b tu-nombre
+## Instalación
+
+1. Instalar dependencias:
+```bash
+npm install
+```
+
+2. Configurar variables de entorno:
+Crear un archivo `.env` en la raíz del proyecto con las siguientes variables:
+```env
+DB_HOST=localhost
+DB_PORT=5432
+DB_USERNAME=tu_usuario
+DB_PASSWORD=tu_contraseña
+DB_DATABASE=nombre_base_datos
+```
+
+## Ejecución
+
+1. Iniciar en modo desarrollo:
+```bash
+npm run start:dev
+```
+
+2. Iniciar en modo producción:
+```bash
+npm run build
+npm run start:prod
+```
+
+La API estará disponible en: `http://localhost:4000/api`
+
+## Frontend
+
+Este proyecto también incluye una interfaz de usuario desarrollada con React y Vite, ubicada en la carpeta `frontend`.
+
+### Instalación del Frontend
+
+1. Navegar a la carpeta de frontend:
+```bash
+cd frontend
+```
+
+2. Instalar dependencias:
+```bash
+npm install
+```
+
+### Ejecución del Frontend
+
+Para iniciar el frontend en modo desarrollo:
+```bash
+npm run dev
+```
+
+La aplicación frontend estará disponible en: `http://localhost:5173`
+
+Para construir la aplicación para producción:
+```bash
+npm run build
+```
+
+Para previsualizar la versión de producción:
+```bash
+npm run preview
+```
+
+## Ejecución con Docker
+
+Este proyecto también se puede ejecutar usando Docker:
+
+1. Asegúrate de tener Docker y Docker Compose instalados en tu sistema.
+
+2. Ejecuta el siguiente comando en la raíz del proyecto:
+```bash
+docker-compose up
+```
+
+Esto iniciará:
+- El backend (API) en: http://localhost:4000/api
+- El frontend en: http://localhost:5173
+- La base de datos PostgreSQL en el puerto 5433
+
+Para detener los servicios:
+```bash
+docker-compose down
+```
+
+## Documentación de la API
+
+### Swagger UI
+La documentación de la API está disponible a través de Swagger UI en:
+```
+http://localhost:4000/api/docs
+```
+
+### Endpoints
+
+#### 1. Crear Producto
+- **Método**: POST
+- **Ruta**: `/products`
+- **Body**:
+```json
+{
+  "name": "Nombre del Producto",
+  "price": 100,
+  "stock": 10
+}
+```
+- **Ejemplo con cURL**:
+```bash
+curl -X POST http://localhost:4000/products \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "Producto Nuevo",
+    "price": 100,
+    "stock": 10
+  }'
+```
+
+#### 2. Obtener Todos los Productos
+- **Método**: GET
+- **Ruta**: `/products`
+- **Query Params**:
+  - page (opcional, default: 1)
+  - pageSize (opcional, default: 10)
+- **Ejemplo con cURL**:
+```bash
+curl http://localhost:4000/products?page=1&pageSize=10
+```
+
+#### 3. Obtener Producto por ID
+- **Método**: GET
+- **Ruta**: `/products/:id`
+- **Ejemplo con cURL**:
+```bash
+curl http://localhost:4000/products/550e8400-e29b-41d4-a716-446655440000
+```
+
+#### 4. Actualizar Producto
+- **Método**: PUT
+- **Ruta**: `/products/:id`
+- **Body**:
+```json
+{
+  "name": "Nombre Actualizado",
+  "price": 150,
+  "stock": 20
+}
+```
+- **Ejemplo con cURL**:
+```bash
+curl -X PUT http://localhost:4000/products/550e8400-e29b-41d4-a716-446655440000 \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "Producto Actualizado",
+    "price": 150,
+    "stock": 20
+  }'
+```
+
+#### 5. Eliminar Producto
+- **Método**: DELETE
+- **Ruta**: `/products/:id`
+- **Ejemplo con cURL**:
+```bash
+curl -X DELETE http://localhost:4000/products/550e8400-e29b-41d4-a716-446655440000
+```
+
+### Colección de Postman
+
+También puedes importar la siguiente colección de Postman para probar la API:
+
+```json
+{
+  "info": {
+    "name": "API de Productos",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Crear Producto",
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:4000/api/products",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Producto Nuevo\",\n  \"price\": 100,\n  \"stock\": 10\n}"
+        }
+      }
+    },
+    {
+      "name": "Obtener Productos",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:4000/api/products",
+        "query": [
+          {
+            "key": "page",
+            "value": "1"
+          },
+          {
+            "key": "pageSize",
+            "value": "10"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Obtener Producto por ID",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:4000/api/products/550e8400-e29b-41d4-a716-446655440000"
+      }
+    },
+    {
+      "name": "Actualizar Producto",
+      "request": {
+        "method": "PUT",
+        "url": "http://localhost:4000/api/products/550e8400-e29b-41d4-a716-446655440000",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Producto Actualizado\",\n  \"price\": 150,\n  \"stock\": 20\n}"
+        }
+      }
+    },
+    {
+      "name": "Eliminar Producto",
+      "request": {
+        "method": "DELETE",
+        "url": "http://localhost:4000/api/products/550e8400-e29b-41d4-a716-446655440000"
+      }
+    }
+  ]
+}
+```
+
+## Respuestas de la API
+
+Todas las respuestas siguen el siguiente formato:
+
+```json
+{
+  "statusCode": 200,
+  "success": true,
+  "data": {},
+  "message": "Mensaje de respuesta"
+}
+```
+
+### Códigos de Estado
+
+- `200`: Operación exitosa
+- `201`: Recurso creado exitosamente
+- `400`: Error de validación o solicitud incorrecta
+- `404`: Recurso no encontrado
+- `500`: Error interno del servidor
+
+## Pruebas
+
+Para ejecutar las pruebas unitarias:
+```bash
+npm run test
+```
+
+Para ejecutar las pruebas con cobertura:
+```bash
+npm run test:cov
+```
+
+## Despliegue en AWS
+
+### Arquitectura en AWS ECS + RDS
+
+La arquitectura propuesta para el despliegue en AWS consta de los siguientes componentes:
+
+1. **Amazon ECS (Elastic Container Service)**:
+   - Cluster de ECS con Fargate para ejecutar los contenedores
+   - Task Definition que especifica los recursos y configuración del contenedor
+   - Service que mantiene el número deseado de instancias ejecutándose
+   - Application Load Balancer para distribuir el tráfico
+
+2. **Amazon RDS (PostgreSQL)**:
+   - Instancia de base de datos en una subred privada
+   - Multi-AZ para alta disponibilidad
+   - Backup automático configurado
+
+3. **Networking**:
+   - VPC con subredes públicas y privadas
+   - NAT Gateway para acceso a internet desde subredes privadas
+   - Security Groups para controlar el acceso
+
+### Gestión de Secretos con AWS Secrets Manager
+
+Los secretos de la aplicación (credenciales de base de datos, API keys, etc.) se manejan de la siguiente manera:
+
+1. **Almacenamiento de Secretos**:
+   ```json
+   {
+     "DB_HOST": "mi-db.xxxxx.region.rds.amazonaws.com",
+     "DB_PORT": "5432",
+     "DB_USERNAME": "admin",
+     "DB_PASSWORD": "mi-password-seguro",
+     "DB_DATABASE": "productos_db"
+   }
    ```
-3. Desarrolla tu solución en la rama creada.
-4. Una vez finalizado, sube tus cambios a tu repositorio y abre un **Pull Request (PR)** hacia este repositorio.
-5. **Asegúrate de incluir una breve descripción en el PR** explicando tu enfoque y decisiones técnicas.
-6. Puedes usar **IA o cualquier recurso** que consideres necesario, pero ten en cuenta que podrías ser requerido para sustentar tu solución.
 
-## 📌 Requerimientos
+2. **Acceso desde ECS**:
+   - La Task Definition de ECS se configura con los permisos IAM necesarios
+   - Los secretos se inyectan como variables de entorno en el contenedor
+   - Rotación automática de credenciales configurada
 
-### 1️⃣ Implementación de API en NestJS
+### Terraform para Infraestructura
 
-- Crea un servicio en **NestJS** que exponga endpoints para manejar entidades en **PostgreSQL** usando el ORM de tu preferencia (TypeORM o Prisma).
-- Debe incluir CRUD para una entidad llamada `Productos` con los siguientes campos:
-  - `id` (UUID, PK)
-  - `nombre` (string)
-  - `precio` (decimal)
-  - `stock` (entero)
+El archivo `main.tf` en la raíz del proyecto contiene la configuración de Terraform para crear:
+- Instancia RDS PostgreSQL
+- Security Groups
+- Application Load Balancer
+- Target Groups
+- Networking necesario
 
-### 2️⃣ Seguridad y Buenas Prácticas
+Para aplicar esta configuración:
 
-- Implementa **validaciones** con DTOs en los endpoints.
-- Manejo adecuado de **excepciones**.
-- Configuración de variables de entorno con `.env`.
+1. Inicializar Terraform:
+```bash
+terraform init
+```
 
-### 3️⃣ Pruebas Unitarias
+2. Revisar los cambios:
+```bash
+terraform plan -var="vpc_id=vpc-xxxxx" -var="ecs_security_group_id=sg-xxxxx" -var="db_password=mi-password"
+```
 
-- Escribe pruebas unitarias para al menos un servicio usando **Jest**.
-
-### 4️⃣ Conocimientos en AWS (Opcional, suma puntos)
-
-- Describe cómo desplegarías esta API en **AWS ECS + RDS**.
-- Explica brevemente cómo manejarías secretos con **AWS Secrets Manager**.
-- Opcionalmente, agrega un pequeño **Terraform** para crear el RDS.
-
-### 5️⃣ CI/CD con GitHub Actions y Terraform (Opcional, suma puntos)
-
-- Crea un workflow en **GitHub Actions** para ejecutar pruebas automáticamente en cada `push` o `PR`.
-- Opcionalmente, agrega un paso en el pipeline para desplegar la API en AWS usando **Terraform**.
-
-## ⏳ Tiempo Estimado
-
-Queremos que tengas el tiempo suficiente para hacerlo bien, pero sin presionarte demasiado. Lo ideal es que puedas completarlo en unas **2-3 horas**, pero puedes tomar hasta **24 horas** para entregarlo.
-
-## 📬 Entrega
-
-- Haz un **Pull Request** con tu código.
-- Asegúrate de que los endpoints sean funcionales.
-- Si tienes comentarios o explicaciones, agrégalas en el `README.md` de tu fork.
-
----
-
-¡Buena suerte y esperamos ver tu solución! 🚀
+3. Aplicar la configuración:
+```bash
+terraform apply -var="vpc_id=vpc-xxxxx" -var="ecs_security_group_id=sg-xxxxx" -var="db_password=mi-password"
+```
