@@ -87,8 +87,8 @@ docker-compose up
 ```
 
 Esto iniciará:
-- El backend (API) en: http://localhost:4000/api
-- El frontend en: http://localhost:5173
+- El backend (API) en: http://127.0.0.1:4000/api
+- El frontend en: http://127.0.0.1:5173
 - La base de datos PostgreSQL en el puerto 5433
 
 Para detener los servicios:
