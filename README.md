@@ -102,6 +102,7 @@ docker-compose down
 La documentación de la API está disponible a través de Swagger UI en:
 ```
 http://localhost:4000/api/docs
+http://127.0.0.1:4000/api/docs
 ```
 
 ### Endpoints
