@@ -1,63 +1,121 @@
-# 📝 Prueba Técnica - Desarrollador Backend Semi-Senior
+# 📝 Prueba Técnica - Solución Backend Semi-Senior
 
-## ⚠️ Antes de comenzar
+## 🚀 Descripción del Proyecto
 
-Por favor, **lee toda la prueba completa antes de empezar**. El tiempo estimado para completarla es de **2-3 horas**, pero puedes tomar hasta **24 horas** para entregarla. La entrega se realiza a través de un **Pull Request (PR)** en este repositorio.
+API desarrollada en **NestJS** para la gestión de productos, con persistencia en **PostgreSQL** usando **TypeORM**. Incluye CRUD completo, validaciones, manejo de excepciones, paginación, documentación Swagger, pruebas unitarias y Github action para realizar pruebas luego de hacer push o pull request.
 
-## 🔥 Instrucciones Generales
+## 🛠️ Tecnologías Usadas
 
-1. **Haz un fork** de este repositorio en tu cuenta de GitHub.
-2. Crea una nueva rama con tu nombre o un identificador único:
-   ```bash
-   git checkout -b tu-nombre
-   ```
-3. Desarrolla tu solución en la rama creada.
-4. Una vez finalizado, sube tus cambios a tu repositorio y abre un **Pull Request (PR)** hacia este repositorio.
-5. **Asegúrate de incluir una breve descripción en el PR** explicando tu enfoque y decisiones técnicas.
-6. Puedes usar **IA o cualquier recurso** que consideres necesario, pero ten en cuenta que podrías ser requerido para sustentar tu solución.
+- **NestJS** (Framework principal)
+- **TypeORM** (ORM para PostgreSQL)
+- **PostgreSQL** (Base de datos)
+- **Jest** (Pruebas unitarias)
+- **Swagger** (Documentación automática)
+- **Docker & Docker Compose** (Contenedores y orquestación)
+- **GitHub Actions** (CI/CD)
 
-## 📌 Requerimientos
+## � Seguridad y Buenas Prácticas
 
-### 1️⃣ Implementación de API en NestJS
+- Validaciones estrictas en DTOs usando `class-validator` y `class-transformer`.
+- Manejo centralizado de excepciones con respuestas claras y códigos HTTP adecuados.
+- Uso de variables de entorno (`.env`) para credenciales y configuración sensible.
+- Control de errores en base de datos (únicos, nulos, tipos, etc).
+- Documentación Swagger para todos los endpoints y DTOs.
 
-- Crea un servicio en **NestJS** que exponga endpoints para manejar entidades en **PostgreSQL** usando el ORM de tu preferencia (TypeORM o Prisma).
-- Debe incluir CRUD para una entidad llamada `Productos` con los siguientes campos:
-  - `id` (UUID, PK)
-  - `nombre` (string)
-  - `precio` (decimal)
-  - `stock` (entero)
+## 🧪 Pruebas Unitarias
 
-### 2️⃣ Seguridad y Buenas Prácticas
+- Pruebas unitarias completas para `ProductsService` y `ProductsController` usando Jest.
+- Se cubren casos exitosos, errores de negocio, validaciones y tipos de datos erróneos.
 
-- Implementa **validaciones** con DTOs en los endpoints.
-- Manejo adecuado de **excepciones**.
-- Configuración de variables de entorno con `.env`.
+## 🐳 Cómo correr el proyecto
 
-### 3️⃣ Pruebas Unitarias
+1. Clona el repositorio y copia `.env.example` a `.env` ajustando tus variables.
+2. Instala dependencias:
 
-- Escribe pruebas unitarias para al menos un servicio usando **Jest**.
+```bash
+yarn install
+```
 
-### 4️⃣ Conocimientos en AWS (Opcional, suma puntos)
+3. Ejecuta en desarrollo:
 
-- Describe cómo desplegarías esta API en **AWS ECS + RDS**.
-- Explica brevemente cómo manejarías secretos con **AWS Secrets Manager**.
-- Opcionalmente, agrega un pequeño **Terraform** para crear el RDS.
+```bash
+yarn start:dev
+```
 
-### 5️⃣ CI/CD con GitHub Actions y Terraform (Opcional, suma puntos)
+4. Ejecuta con Docker:
 
-- Crea un workflow en **GitHub Actions** para ejecutar pruebas automáticamente en cada `push` o `PR`.
-- Opcionalmente, agrega un paso en el pipeline para desplegar la API en AWS usando **Terraform**.
+```bash
+docker-compose up --build
+```
 
-## ⏳ Tiempo Estimado
+5. Accede a la API en `http://localhost:3000` y a la documentación Swagger en `http://localhost:3000/api` (según configuración en variables de entorno)
 
-Queremos que tengas el tiempo suficiente para hacerlo bien, pero sin presionarte demasiado. Lo ideal es que puedas completarlo en unas **2-3 horas**, pero puedes tomar hasta **24 horas** para entregarlo.
+### Otros comandos útiles
 
-## 📬 Entrega
+- Ejecutar pruebas unitarias:
+  ```bash
+  yarn test
+  ```
+- Ejecutar pruebas e2e:
+  ```bash
+  yarn test:e2e
+  ```
+- Ejecutar lint:
+  ```bash
+  yarn lint
+  ```
 
-- Haz un **Pull Request** con tu código.
-- Asegúrate de que los endpoints sean funcionales.
-- Si tienes comentarios o explicaciones, agrégalas en el `README.md` de tu fork.
+## 🧑‍💻 Endpoints principales
+
+- `POST /products` - Crear producto
+- `GET /products` - Listar productos (paginado, filtrado)
+- `GET /products/:id` - Obtener producto por ID
+- `PUT /products/:id` - Actualizar producto
+- `DELETE /products/:id` - Eliminar producto
+
+## 📝 Respuestas AWS
+
+### ¿Cómo desplegar la API en AWS ECS + RDS?
+
+1. **Construir imagen Docker** y subirla a **Amazon ECR**.
+2. Crear un **Cluster ECS** y una **Task Definition** usando la imagen.
+3. Configurar un **Service** en ECS para mantener el contenedor corriendo.
+4. Crear una instancia de **Amazon RDS PostgreSQL** y configurar las variables de entorno en ECS para conectarse.
+5. Usar **Security Groups** para permitir solo el tráfico necesario.
+
+### ¿Cómo manejar secretos con AWS Secrets Manager?
+
+- Guardar credenciales de la base de datos y otros secretos en **AWS Secrets Manager**.
+- Configurar ECS para obtener los secretos y exponerlos como variables de entorno.
+- Usar el SDK de AWS o la integración nativa de ECS para inyectar los secretos al contenedor.
+
+### Ejemplo Terraform para crear RDS PostgreSQL
+
+```hcl
+resource "aws_db_instance" "products" {
+  allocated_storage    = 20
+  engine               = "postgres"
+  engine_version       = "14.5"
+  instance_class       = "db.t3.micro"
+  name                 = "productsdb"
+  username             = var.db_username
+  password             = var.db_password
+  parameter_group_name = "default.postgres14"
+  skip_final_snapshot  = true
+  publicly_accessible  = false
+}
+```
+
+## ⚙️ CI/CD con GitHub Actions
+
+- Workflow configurado en `.github/workflows/ci-cd.yml` para ejecutar pruebas en cada push/PR.
+- Puede extenderse para despliegue automático en AWS usando Terraform y credenciales seguras.
+
+## 📚 Comentarios y decisiones técnicas
+
+- Se priorizó la claridad en validaciones y manejo de errores.
+- El CRUD usa QueryBuilder para mayor control sobre las consultas.
+- Las pruebas cubren tanto lógica de negocio como errores comunes.
+- El proyecto es fácilmente extensible para nuevas entidades y módulos.
 
 ---
-
-¡Buena suerte y esperamos ver tu solución! 🚀
