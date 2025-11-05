@@ -1,3 +1,7 @@
+# Docker Compose para desarrollo local
+# Las credenciales están hardcodeadas intencionalmente para simplicidad
+# En producción, usar variables de entorno o secrets management
+
 version: '3.8'
 
 services:
@@ -18,6 +22,20 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+
+  app:
+    build: .
+    container_name: productos-api
+    restart: unless-stopped
+    ports:
+      - '3000:3000'
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/productos_db?schema=public
+      PORT: 3000
+      NODE_ENV: development
+    depends_on:
+      postgres:
+        condition: service_healthy
 
 volumes:
   postgres_data:
