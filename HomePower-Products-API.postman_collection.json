@@ -1,0 +1,666 @@
+{
+  "info": {
+    "_postman_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+    "name": "HomePower Products API",
+    "description": "API REST para gestión de productos con NestJS + PostgreSQL + TypeORM\n\n## Características\n- CRUD completo de productos\n- Validaciones de datos\n- Manejo de errores\n- PostgreSQL con TypeORM\n\n## Variables de entorno\n- `base_url`: URL base de la API (default: http://localhost:3000)\n- `product_id`: ID del producto para operaciones individuales (se auto-genera)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "12345678"
+  },
+  "item": [
+    {
+      "name": "Health Check",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Response contains HomePower-Co Backend is running!\", function () {",
+              "    pm.expect(pm.response.text()).to.include(\"HomePower-Co Backend is running!\");",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            ""
+          ]
+        },
+        "description": "Verifica que la API está funcionando correctamente"
+      },
+      "response": []
+    },
+    {
+      "name": "Crear Producto",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 201\", function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "",
+              "pm.test(\"Response has product data\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.have.property('id');",
+              "    pm.expect(jsonData).to.have.property('nombre');",
+              "    pm.expect(jsonData).to.have.property('precio');",
+              "    pm.expect(jsonData).to.have.property('stock');",
+              "    pm.expect(jsonData).to.have.property('createdAt');",
+              "    pm.expect(jsonData).to.have.property('updatedAt');",
+              "    ",
+              "    // Guardar el ID del producto para usar en otras requests",
+              "    pm.collectionVariables.set(\"product_id\", jsonData.id);",
+              "});",
+              "",
+              "pm.test(\"Product data is correct\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.nombre).to.eql(\"Laptop HP\");",
+              "    pm.expect(jsonData.precio).to.eql(1299.99);",
+              "    pm.expect(jsonData.stock).to.eql(50);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Laptop HP\",\n  \"precio\": 1299.99,\n  \"stock\": 50\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/productos",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "productos"
+          ]
+        },
+        "description": "Crea un nuevo producto. Requiere nombre, precio y stock.\n\n**Validaciones:**\n- nombre: string, no vacío\n- precio: número positivo, decimal\n- stock: número entero positivo"
+      },
+      "response": [
+        {
+          "name": "Crear Producto - Exitoso",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Laptop HP\",\n  \"precio\": 1299.99,\n  \"stock\": 50\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/productos",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "productos"
+              ]
+            }
+          },
+          "status": "Created",
+          "code": 201,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"id\": \"123e4567-e89b-12d3-a456-426614174000\",\n  \"nombre\": \"Laptop HP\",\n  \"precio\": 1299.99,\n  \"stock\": 50,\n  \"createdAt\": \"2025-12-01T21:00:00.000Z\",\n  \"updatedAt\": \"2025-12-01T21:00:00.000Z\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "Obtener Todos los Productos",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Response is an array\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.be.an('array');",
+              "});",
+              "",
+              "pm.test(\"Products have required fields\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    if (jsonData.length > 0) {",
+              "        pm.expect(jsonData[0]).to.have.property('id');",
+              "        pm.expect(jsonData[0]).to.have.property('nombre');",
+              "        pm.expect(jsonData[0]).to.have.property('precio');",
+              "        pm.expect(jsonData[0]).to.have.property('stock');",
+              "    }",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/productos",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "productos"
+          ]
+        },
+        "description": "Obtiene todos los productos ordenados por fecha de creación (más recientes primero)"
+      },
+      "response": [
+        {
+          "name": "Obtener Todos los Productos - Exitoso",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/productos",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "productos"
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "[\n  {\n    \"id\": \"123e4567-e89b-12d3-a456-426614174000\",\n    \"nombre\": \"Laptop HP\",\n    \"precio\": 1299.99,\n    \"stock\": 50,\n    \"createdAt\": \"2025-12-01T21:00:00.000Z\",\n    \"updatedAt\": \"2025-12-01T21:00:00.000Z\"\n  },\n  {\n    \"id\": \"234e5678-f89b-12d3-a456-426614174111\",\n    \"nombre\": \"Mouse Logitech\",\n    \"precio\": 29.99,\n    \"stock\": 200,\n    \"createdAt\": \"2025-12-01T20:00:00.000Z\",\n    \"updatedAt\": \"2025-12-01T20:00:00.000Z\"\n  }\n]"
+        }
+      ]
+    },
+    {
+      "name": "Obtener Producto por ID",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Response has product data\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.have.property('id');",
+              "    pm.expect(jsonData).to.have.property('nombre');",
+              "    pm.expect(jsonData).to.have.property('precio');",
+              "    pm.expect(jsonData).to.have.property('stock');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/productos/{{product_id}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "productos",
+            "{{product_id}}"
+          ]
+        },
+        "description": "Obtiene un producto específico por su ID (UUID)"
+      },
+      "response": [
+        {
+          "name": "Obtener Producto por ID - Exitoso",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/productos/123e4567-e89b-12d3-a456-426614174000",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "productos",
+                "123e4567-e89b-12d3-a456-426614174000"
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"id\": \"123e4567-e89b-12d3-a456-426614174000\",\n  \"nombre\": \"Laptop HP\",\n  \"precio\": 1299.99,\n  \"stock\": 50,\n  \"createdAt\": \"2025-12-01T21:00:00.000Z\",\n  \"updatedAt\": \"2025-12-01T21:00:00.000Z\"\n}"
+        },
+        {
+          "name": "Obtener Producto por ID - No Encontrado",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/productos/999e4567-e89b-12d3-a456-426614174999",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "productos",
+                "999e4567-e89b-12d3-a456-426614174999"
+              ]
+            }
+          },
+          "status": "Not Found",
+          "code": 404,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"statusCode\": 404,\n  \"timestamp\": \"2025-12-01T21:00:00.000Z\",\n  \"path\": \"/productos/999e4567-e89b-12d3-a456-426614174999\",\n  \"message\": [\n    \"Producto con ID 999e4567-e89b-12d3-a456-426614174999 no encontrado\"\n  ]\n}"
+        }
+      ]
+    },
+    {
+      "name": "Actualizar Producto",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Product was updated\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.have.property('id');",
+              "    pm.expect(jsonData.precio).to.eql(1199.99);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"precio\": 1199.99,\n  \"stock\": 45\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/productos/{{product_id}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "productos",
+            "{{product_id}}"
+          ]
+        },
+        "description": "Actualiza uno o más campos de un producto existente. Todos los campos son opcionales.\n\n**Campos permitidos:**\n- nombre: string\n- precio: número positivo\n- stock: número entero positivo"
+      },
+      "response": [
+        {
+          "name": "Actualizar Producto - Exitoso",
+          "originalRequest": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"precio\": 1199.99,\n  \"stock\": 45\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/productos/123e4567-e89b-12d3-a456-426614174000",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "productos",
+                "123e4567-e89b-12d3-a456-426614174000"
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"id\": \"123e4567-e89b-12d3-a456-426614174000\",\n  \"nombre\": \"Laptop HP\",\n  \"precio\": 1199.99,\n  \"stock\": 45,\n  \"createdAt\": \"2025-12-01T21:00:00.000Z\",\n  \"updatedAt\": \"2025-12-01T21:05:00.000Z\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "Eliminar Producto",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 204\", function () {",
+              "    pm.response.to.have.status(204);",
+              "});",
+              "",
+              "pm.test(\"Response body is empty\", function () {",
+              "    pm.expect(pm.response.text()).to.be.empty;",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/productos/{{product_id}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "productos",
+            "{{product_id}}"
+          ]
+        },
+        "description": "Elimina un producto por su ID. Retorna 204 No Content si es exitoso."
+      },
+      "response": [
+        {
+          "name": "Eliminar Producto - Exitoso",
+          "originalRequest": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/productos/123e4567-e89b-12d3-a456-426614174000",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "productos",
+                "123e4567-e89b-12d3-a456-426614174000"
+              ]
+            }
+          },
+          "status": "No Content",
+          "code": 204,
+          "_postman_previewlanguage": "json",
+          "header": [],
+          "cookie": [],
+          "body": null
+        }
+      ]
+    },
+    {
+      "name": "Validación - Producto Inválido (nombre vacío)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 400\", function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "",
+              "pm.test(\"Response contains validation error\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.have.property('statusCode');",
+              "    pm.expect(jsonData).to.have.property('message');",
+              "    pm.expect(jsonData.statusCode).to.eql(400);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"\",\n  \"precio\": 100,\n  \"stock\": 10\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/productos",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "productos"
+          ]
+        },
+        "description": "Prueba de validación: nombre no puede estar vacío"
+      },
+      "response": []
+    },
+    {
+      "name": "Validación - Precio Negativo",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 400\", function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "",
+              "pm.test(\"Response contains validation error\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.statusCode).to.eql(400);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Producto Test\",\n  \"precio\": -100,\n  \"stock\": 10\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/productos",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "productos"
+          ]
+        },
+        "description": "Prueba de validación: precio debe ser positivo"
+      },
+      "response": []
+    },
+    {
+      "name": "Validación - Stock Negativo",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 400\", function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "",
+              "pm.test(\"Response contains validation error\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.statusCode).to.eql(400);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Producto Test\",\n  \"precio\": 100,\n  \"stock\": -5\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/productos",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "productos"
+          ]
+        },
+        "description": "Prueba de validación: stock debe ser un número entero positivo"
+      },
+      "response": []
+    },
+    {
+      "name": "Error - UUID Inválido",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 400\", function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "",
+              "pm.test(\"Response contains UUID validation error\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.message).to.be.an('array');",
+              "    pm.expect(jsonData.message[0]).to.include('UUID');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/productos/invalid-uuid-123",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "productos",
+            "invalid-uuid-123"
+          ]
+        },
+        "description": "Prueba de error: ID debe ser un UUID válido"
+      },
+      "response": []
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          ""
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          ""
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "product_id",
+      "value": "",
+      "type": "string"
+    }
+  ]
+}

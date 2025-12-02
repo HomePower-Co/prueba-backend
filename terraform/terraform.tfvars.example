@@ -1,0 +1,15 @@
+# Archivo de ejemplo para variables
+# Copiar a terraform.tfvars y ajustar valores
+
+aws_region = "us-east-1"
+project_name = "homepower-products"
+environment = "prod"
+
+# Valores sensibles - NO COMMITEAR
+# db_username = "postgres"
+# db_password = "TU_PASSWORD_SEGURO_AQUI"
+
+db_name = "homepower_products"
+db_instance_class = "db.t3.micro"  # Para producción usar db.t3.small o superior
+
+vpc_cidr = "10.0.0.0/16"
