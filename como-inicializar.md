@@ -59,5 +59,5 @@
 
 ## Opcional
 
-- **Pruebas:** `npm test` (unitarias), `npm run test:e2e` (e2e). Para CI, `DATABASE_URL` debe apuntar a una instancia de Postgres en ejecución (por ejemplo la del Docker Compose).
+- **Pruebas:** `npm test` (unitarias), `npm run test:e2e` (e2e). `DATABASE_URL` debe apuntar a una instancia de Postgres en ejecución (por ejemplo la del Docker Compose).
 - **Lint:** `npm run lint`
