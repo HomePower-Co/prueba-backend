@@ -13,13 +13,22 @@ const mockProducto = {
 };
 
 const mockRepository = {
-  find: jest.fn().mockResolvedValue([mockProducto]),
-  findOneBy: jest.fn().mockResolvedValue(mockProducto),
-  create: jest.fn().mockReturnValue(mockProducto),
-  save: jest.fn().mockResolvedValue(mockProducto),
-  update: jest.fn().mockResolvedValue(undefined),
-  delete: jest.fn().mockResolvedValue(undefined),
+  find: () => Promise.resolve([mockProducto]),
+  findOneBy: () => Promise.resolve(mockProducto),
+  create: () => mockProducto,
+  save: () => Promise.resolve(mockProducto),
+  update: () => Promise.resolve(undefined),
+  delete: () => Promise.resolve(undefined),
 };
+
+beforeAll(() => {
+  jest.spyOn(mockRepository, 'find').mockResolvedValue([mockProducto]);
+  jest.spyOn(mockRepository, 'findOneBy').mockResolvedValue(mockProducto);
+  jest.spyOn(mockRepository, 'create').mockReturnValue(mockProducto);
+  jest.spyOn(mockRepository, 'save').mockResolvedValue(mockProducto);
+  jest.spyOn(mockRepository, 'update').mockResolvedValue(undefined);
+  jest.spyOn(mockRepository, 'delete').mockResolvedValue(undefined);
+});
 
 describe('ProductosService', () => {
   let service: ProductosService;
@@ -43,13 +52,13 @@ describe('ProductosService', () => {
   it('debe retornar todos los productos', async () => {
     const productos = await service.findAll();
     expect(productos).toEqual([mockProducto]);
-    expect(repository.find.bind(repository)).toHaveBeenCalled();
+    expect(repository.find).toHaveBeenCalled();
   });
 
   it('debe retornar un producto por id', async () => {
     const producto = await service.findOne('uuid-test');
     expect(producto).toEqual(mockProducto);
-    expect(repository.findOneBy.bind(repository)).toHaveBeenCalledWith({
+    expect(repository.findOneBy).toHaveBeenCalledWith({
       id: 'uuid-test',
     });
   });
@@ -57,21 +66,16 @@ describe('ProductosService', () => {
   it('debe crear un producto', async () => {
     const producto = await service.create(mockProducto);
     expect(producto).toEqual(mockProducto);
-    expect(repository.create.bind(repository)).toHaveBeenCalledWith(
-      mockProducto,
-    );
-    expect(repository.save.bind(repository)).toHaveBeenCalledWith(mockProducto);
+    expect(repository.create).toHaveBeenCalledWith(mockProducto);
+    expect(repository.save).toHaveBeenCalledWith(mockProducto);
   });
 
   it('debe actualizar un producto', async () => {
     const producto = await service.update('uuid-test', { nombre: 'Nuevo' });
     expect(producto).toEqual(mockProducto);
-    expect(repository.update.bind(repository)).toHaveBeenCalledWith(
-      'uuid-test',
-      {
-        nombre: 'Nuevo',
-      },
-    );
+    expect(repository.update).toHaveBeenCalledWith('uuid-test', {
+      nombre: 'Nuevo',
+    });
   });
 
   it('debe lanzar excepción si elimina producto inexistente', async () => {
