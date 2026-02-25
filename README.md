@@ -73,3 +73,16 @@ npm run test
 ## Despliegue en AWS (opcional)
 
 Consulta el archivo `README_AWS.md` para instrucciones sobre despliegue en AWS ECS + RDS y manejo de secretos.
+
+## Script base de datos
+
+- Crear la base de datos
+  CREATE DATABASE productos_db;
+
+- Crear la tabla productos
+  CREATE TABLE productos (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  nombre VARCHAR(100) NOT NULL,
+  precio DECIMAL(10,2) NOT NULL,
+  stock INTEGER NOT NULL
+  );
