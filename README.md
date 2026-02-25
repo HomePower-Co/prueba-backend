@@ -61,3 +61,116 @@ Queremos que tengas el tiempo suficiente para hacerlo bien, pero sin presionarte
 ---
 
 ¡Buena suerte y esperamos ver tu solución! 🚀
+
+
+**---Mi Solucion -[Edison Stiven suarez Alvarez]**
+
+
+Pasos para la solución
+**Requisitos previos**
+Node.js: Versión v18 o superior.
+
+Docker & Docker Compose: Para la gestión de la base de datos.
+
+NestJS CLI: Instalación global opcional (npm i -g @nestjs/cli).
+
+**Configuración del Entorno Local**
+Clonar el repositorio:
+
+Bash
+git clone https://github.com/suarez8807/prueba-backend
+cd prueba-backend
+Crear rama de trabajo:
+
+Bash
+git checkout -b edison-suarez
+Instalar dependencias:
+
+Bash
+npm install
+Nota: Se instalaron dependencias clave como @nestjs/typeorm, pg (Postgres driver), class-validator y @nestjs/config para asegurar la robustez del sistema.
+
+**Infraestructura y Base de Datos**
+He configurado un entorno contenedorizado para agilizar el despliegue de la base de datos:
+
+Levantar contenedor:
+
+Bash
+docker-compose up -d
+Esto configurará automáticamente una instancia de PostgreSQL 15 lista para recibir conexiones.
+
+**Ejecución del Proyecto**
+Para iniciar el servidor en modo desarrollo con recarga automática:
+
+Bash
+npm run start:dev
+**5Pruebas Unitarias**
+Para ejecutar la suite de pruebas configurada con Jest:
+
+Bash
+npm run test
+
+**Despliegue y Cloud (AWS)**
+**Estrategia de Despliegue (ECS + RDS)**
+Para llevar esta API a producción en AWS, seguiría este flujo:
+
+Crearía una instancia de PostgreSQL gestionada para la persistencia de datos, ubicada en una subred privada para mayor seguridad.
+
+Subiría la imagen de Docker de la API a Elastic Container Registry.
+
+Desplegaría la aplicación usando contenedores "serverless" (Fargate), eliminando la necesidad de gestionar servidores EC2.
+
+
+
+Gestión de Secretos (AWS Secrets Manager)
+Aws permite registrar los secretos con aws secrect manager lo cual garantiza su seguridad y encriptado
+
+**Infraestructura como Código (Terraform)**
+Para garantizar un entorno de base de datos replicable y seguro, he diseñado este bloque de Terraform enfocado en PostgreSQL 15 (la versión que configuramos en Docker). El objetivo es mantener la paridad entre el entorno de desarrollo y producción:
+
+Terraform
+# Definición de la base de datos para la entidad Productos
+resource "aws_db_instance" "productos_db" {
+  allocated_storage    = 20
+  engine               = "postgres"
+  engine_version       = "15" # Mantenemos consistencia con el entorno de desarrollo
+  instance_class       = "db.t3.micro"
+  db_name              = "productos_db"
+  username             = "admin"
+  password             = var.db_password # Inyectado de forma segura
+  
+  # Seguridad: No accesible desde internet, solo dentro de la VPC
+  publicly_accessible  = false
+  skip_final_snapshot  = true
+}
+**CI/CD con GitHub Actions**
+He configurado un pipeline de integración continua que refleja el flujo de trabajo de este proyecto. Su función principal es garantizar que el código sea estable antes de cualquier integración en la rama principal:
+
+YAML
+name: Productos_API_CI
+
+on:
+  push:
+    branches: [ main, tu-nombre-rama ] # Ajustado a mi rama de trabajo
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+          
+      - name: Instalar Dependencias
+        run: npm ci # 'npm ci' es más limpio para entornos de CI que 'npm install'
+        
+      - name: Ejecutar Pruebas Unitarias (Jest)
+        run: npm run test
+
+
+"Nota: La configuración de CI/CD y Terraform se presenta como una propuesta técnica basada en estándares de la industria y documentación oficial. Aunque mi enfoque principal en este proyecto fue el desarrollo de la lógica de negocio y la robustez del API, incluí estas secciones para demostrar mi comprensión del ciclo de vida de despliegue y mi capacidad para integrar estas herramientas en un entorno productivo."
