@@ -1,0 +1,20 @@
+# Dependencias (El principal culpable)
+node_modules
+npm-debug.log
+
+# Archivos de construcción de NestJS
+dist
+artifacts
+
+# Git
+.git
+.gitignore
+
+# Docker
+Dockerfile
+docker-compose.yml
+.dockerignore
+
+# Otros
+.env
+.vscode

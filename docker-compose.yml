@@ -1,0 +1,33 @@
+version: '3.8'
+
+services:
+  # 1. Tu Base de Datos PostgreSQL
+  postgres-db:
+    image: postgres:15-alpine
+    container_name: tech_test_db
+    environment:
+      POSTGRES_USER: ${DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-backend-123} # Tomado de tu .env
+      POSTGRES_DB: ${DB_NAME:-backendproductos}      # Tomado de tu .env
+    ports:
+     - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  # 2. Tu API en NestJS
+  api-productos:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: api_productos_app
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env # 1. Carga tu DB_HOST=localhost
+    environment:
+      - DB_HOST=postgres-db # 2. Lo reemplaza automáticamente por el nombre del contenedor de arriba
+    depends_on:
+      - postgres-db
+
+volumes:
+  pgdata:
