@@ -61,3 +61,68 @@ Queremos que tengas el tiempo suficiente para hacerlo bien, pero sin presionarte
 ---
 
 ¡Buena suerte y esperamos ver tu solución! 🚀
+
+---
+
+## ▶️ Cómo correr en local
+
+### Requisitos
+
+- Node.js 20+
+- pnpm 10+
+- Docker + Docker Compose
+
+### Pasos
+
+```bash
+pnpm install
+docker compose up -d
+pnpm prisma generate
+pnpm prisma migrate dev --name init
+pnpm start:dev
+```
+
+API disponible en: `http://localhost:3000/api`
+
+## 📘 Documentación del servicio
+
+### Base URL
+
+`/api/products`
+
+### Endpoints
+
+- `POST /api/products` crea un producto
+- `GET /api/products?skip=0&take=10` lista productos paginados
+- `GET /api/products/:id` obtiene un producto por UUID
+- `PATCH /api/products/:id` actualiza un producto
+- `DELETE /api/products/:id` elimina un producto
+
+### Ejemplo crear producto
+
+```json
+{
+  "name": "Laptop",
+  "price": 3500.99,
+  "stock": 12
+}
+```
+
+### Validaciones
+
+- `name`: string, requerido, max 255 caracteres
+- `price`: número positivo
+- `stock`: entero mayor o igual a 0
+
+### Errores
+
+El servicio responde errores con formato:
+
+```json
+{
+  "statusCode": 404,
+  "message": "Product #<uuid> not found ",
+  "timestamp": "2026-02-25T00:00:00.000Z",
+  "path": "/api/products/<uuid>"
+}
+```
