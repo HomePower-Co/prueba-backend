@@ -21,7 +21,10 @@ import { LoggerInterceptor } from './common/interceptors/logger.interceptor';
         password: configService.get<string>('DB_PASSWORD'),
         database: configService.get<string>('DB_NAME'),
         autoLoadEntities: true,
-        synchronize: true
+        synchronize: true,
+        ssl: {
+          rejectUnauthorized: false, // Permite la conexión cifrada sin validar el certificado CA
+        },
       }),
     }),
     ProductosModule],
